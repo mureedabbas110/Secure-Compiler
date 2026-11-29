@@ -1,7 +1,12 @@
 import io
 import os
+import hmac
+import secrets
+import time
+import threading
+from collections import defaultdict, deque
 from xml.sax.saxutils import escape as _x
-from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for, flash
+from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for, flash, session, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
@@ -16,16 +21,39 @@ from security.c_cpp_engine import CCppSecurityEngine
 from security.python_engine import analyze_python_code
 from security.java_engine import analyze_java_code
 from security.risk_evaluator import calculate_risk_profile
-from auth import init_db, User
+from auth import init_db, User, validate_password
+
+from security.secrets.value_re_analyzer import analyze_values_with_re
+from security.risk_evaluator import merge_and_deduplicate_findings, calculate_risk_profile
+
+from ai_agent import generate_remediation_suggestions, harden_translations
 
 app = Flask(__name__)
-_kf = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.secret_key')
-if not os.path.exists(_kf):
-    with open(_kf, 'wb') as _f:
-        _f.write(os.urandom(24))
-with open(_kf, 'rb') as _f:
-    app.secret_key = _f.read()  # stays the same after restart, so logins survive
-app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2MB upload limit
+
+_env_secret = os.environ.get("FLASK_SECRET_KEY")
+if _env_secret:
+    app.secret_key = _env_secret.encode("utf-8")
+else:
+    _kf = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.secret_key')
+    if not os.path.exists(_kf):
+        with open(_kf, 'wb') as _f:
+            _f.write(os.urandom(24))
+    with open(_kf, 'rb') as _f:
+        app.secret_key = _f.read()
+
+app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = os.environ.get('COOKIE_SECURE', '0').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+SUPPORTED_LANGUAGES = {
+    "c": "c",
+    "cpp": "cpp",
+    "c++": "cpp",
+    "python": "python",
+    "py": "python",
+    "java": "java",
+}
 
 init_db()
 login_manager = LoginManager()
@@ -33,9 +61,86 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'
 login_manager.login_message_category = 'error'
 
+_login_attempts = defaultdict(deque)
+_login_attempts_lock = threading.Lock()
+_LOGIN_ATTEMPT_LIMIT = 5
+_LOGIN_WINDOW_SECONDS = 15 * 60
+
+
+def get_csrf_token():
+    token = session.get('_csrf_token')
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session['_csrf_token'] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {'csrf_token': get_csrf_token}
+
+
+@app.before_request
+def protect_requests():
+    if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
+        expected = session.get('_csrf_token', '')
+        supplied = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token', '')
+        if not expected or not supplied or not hmac.compare_digest(expected, supplied):
+            abort(400, description='Invalid or missing CSRF token.')
+
+    if request.endpoint == 'login' and request.method == 'POST':
+        now = time.monotonic()
+        client_key = request.remote_addr or 'unknown'
+        with _login_attempts_lock:
+            attempts = _login_attempts[client_key]
+            while attempts and now - attempts[0] >= _LOGIN_WINDOW_SECONDS:
+                attempts.popleft()
+            if len(attempts) >= _LOGIN_ATTEMPT_LIMIT:
+                return 'Too many login attempts. Try again in 15 minutes.', 429
+            attempts.append(now)
+
+
+def clear_login_attempts(client_key):
+    with _login_attempts_lock:
+        _login_attempts.pop(client_key, None)
+
+
+def normalize_language(language):
+    if not language or not isinstance(language, str):
+        return None
+    return SUPPORTED_LANGUAGES.get(language.strip().lower())
+
+
+def validate_workspace_request(payload):
+    """Validate the language and source fields used by a workspace request.
+
+    The workspace UI uses display names (for example, ``C++``), while the
+    analysis pipeline accepts canonical internal names (``cpp``). Return the
+    display name here because this helper is also used by the workspace API
+    contract and its tests.
+    """
+    if not isinstance(payload, dict):
+        return None, None, "Request payload must be an object."
+
+    raw_language = payload.get("language", "")
+    raw_language = raw_language.strip() if isinstance(raw_language, str) else ""
+    normalized = normalize_language(raw_language)
+    display_names = {"c": "C", "cpp": "C++", "python": "Python", "java": "Java"}
+
+    if normalized is None:
+        return None, None, f"Unsupported language: '{raw_language}'. Allowed: C, C++, Python, Java."
+
+    source_code = payload.get("source_code")
+    if not isinstance(source_code, str) or not source_code.strip():
+        return display_names[normalized], "", "Source code cannot be empty."
+
+    return display_names[normalized], source_code, None
+
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.get(user_id)
+
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -46,10 +151,12 @@ def login():
         password = request.form.get('password', '')
         user = User.authenticate(username, password)
         if user:
+            clear_login_attempts(request.remote_addr or 'unknown')
             login_user(user)
             return redirect(url_for('index'))
         flash('Invalid username or password.', 'error')
     return render_template('login.html')
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -58,10 +165,13 @@ def register():
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
+        password_error = validate_password(password)
         if not username or not password:
             flash('All fields are required.', 'error')
-        elif len(password) < 6:
-            flash('Password must be at least 6 characters long.', 'error')
+        elif len(username) < 3 or len(username) > 32 or not all(ch.isalnum() or ch in '._-' for ch in username):
+            flash('Username must be 3–32 characters and use only letters, numbers, dots, underscores, or hyphens.', 'error')
+        elif password_error:
+            flash(password_error, 'error')
         elif User.register(username, password):
             flash('Account created successfully! Please log in.', 'success')
             return redirect(url_for('login'))
@@ -69,11 +179,13 @@ def register():
             flash('Username already exists.', 'error')
     return render_template('register.html')
 
-@app.route('/logout')
+
+@app.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()
     return redirect(url_for('login'))
+
 
 def run_c_cpp_pipeline(code, is_cpp=False):
     lexer = build_c_lexer()
@@ -123,14 +235,19 @@ def run_c_cpp_pipeline(code, is_cpp=False):
         "translations": translations
     }
 
+
 def run_pipeline(code, language=None):
     if not language:
-        return {"success": False, "errors": ["Please select a programming language (C, C++, Python, or Java) before analyzing."], "stage": "Language Selection"}
-    
-    lang = language.lower().strip()
-    if lang in ["c"]:
+        return {
+            "success": False,
+            "errors": ["Please select a programming language (C, C++, Python, or Java) before analyzing."],
+            "stage": "Language Selection"
+        }
+
+    lang = normalize_language(language)
+    if lang == "c":
         return run_c_cpp_pipeline(code, is_cpp=False)
-    elif lang in ["cpp", "c++"]:
+    elif lang == "cpp":
         return run_c_cpp_pipeline(code, is_cpp=True)
     elif lang == "python":
         res = analyze_python_code(code)
@@ -145,44 +262,92 @@ def run_pipeline(code, language=None):
             res["translations"] = get_all_conversions(code, "java")
         return res
     else:
-        return {"success": False, "errors": [f"Unsupported target language '{language}'. Please select C, C++, Python, or Java."], "stage": "Language Selection"}
+        return {
+            "success": False,
+            "errors": [f"Unsupported target language '{language}'. Please select C, C++, Python, or Java."],
+            "stage": "Language Selection"
+        }
+
 
 @app.route('/')
 @login_required
 def index():
     return render_template('index.html')
 
+
 @app.route('/analyze', methods=['POST'])
 @login_required
 def analyze():
     code = ""
-    language = request.form.get('language')
-    
+    snapshot_id = ""
+    data = request.get_json(silent=True) or {}
+    language = request.form.get('language') or data.get('language')
+
     if 'file' in request.files and request.files['file'].filename != '':
         f = request.files['file']
         ext = os.path.splitext(f.filename)[1].lower()
         if not language:
-            if ext == '.c': language = 'c'
-            elif ext in ['.cpp', '.cc', '.cxx', '.h', '.hpp']: language = 'cpp'
-            elif ext == '.py': language = 'python'
-            elif ext == '.java': language = 'java'
+            if ext == '.c':
+                language = 'c'
+            elif ext in ['.cpp', '.cc', '.cxx', '.h', '.hpp']:
+                language = 'cpp'
+            elif ext == '.py':
+                language = 'python'
+            elif ext == '.java':
+                language = 'java'
             else:
-                return jsonify({"success": False, "errors": ["Unsupported file type. Please upload a .c, .cpp, .java, or .py source file."]}), 400
+                return jsonify({
+                    "success": False,
+                    "errors": ["Unsupported file type. Please upload a .c, .cpp, .java, or .py source file."]
+                }), 400
         code = f.read().decode('utf-8', errors='replace')
     else:
-        data = request.get_json(silent=True) or request.form
-        code = data.get('code', '')
-        if not language:
-            language = data.get('language')
+        source_payload = data if data else request.form
+        code = source_payload.get('code', '')
+        snapshot_id = str(source_payload.get('snapshot_id', ''))
 
-    if not language:
-        return jsonify({"success": False, "errors": ["Please select a target programming language (C, C++, Python, or Java) first."]}), 400
+    normalized_lang = normalize_language(language)
+    if not normalized_lang:
+        return jsonify({
+            "success": False,
+            "errors": ["Please select a valid target programming language (C, C++, Python, or Java) first."]
+        }), 400
 
-    if not code.strip():
-        return jsonify({"success": False, "errors": ["Input code is empty. Please enter or upload code to analyze."]}), 400
+    if not isinstance(code, str) or not code.strip():
+        return jsonify({
+            "success": False,
+            "errors": ["Input code is empty. Please enter or upload code to analyze."]
+        }), 400
 
-    result = run_pipeline(code, language=language)
+    result = run_pipeline(code, language=normalized_lang)
+    if result.get("success"):
+        re_findings = analyze_values_with_re(code, result.get("language", "General"))
+        result["findings"] = merge_and_deduplicate_findings(
+            result.get("findings", []),
+            re_findings,
+        )
+        result["risk_profile"] = calculate_risk_profile(result["findings"])
+
+        result["ai_suggestions"] = generate_remediation_suggestions(
+            code,
+            result.get("language", normalized_lang),
+            result.get("findings", []),
+        )
+        hardened_trans, trans_security = harden_translations(
+            result.get("translations", {}),
+            result.get("language", normalized_lang),
+            result.get("findings", []),
+        )
+        result["translations"] = hardened_trans
+        result["translation_security"] = trans_security
+        
+        result["workspace_meta"] = {
+            "analyzed_language": result.get("language"),
+            "line_count": len(code.splitlines()),
+            "snapshot_id": snapshot_id,
+        }
     return jsonify(result)
+
 
 @app.route('/export-pdf', methods=['POST'])
 @login_required
@@ -217,10 +382,10 @@ def export_pdf():
     ]
     banner_table = Table(risk_banner_data, colWidths=[340, 200])
     banner_table.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor(risk_color_hex)),
-        ('PADDING', (0,0), (-1,-1), 8),
-        ('ALIGN', (1,0), (1,-1), 'RIGHT'),
-        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(risk_color_hex)),
+        ('PADDING', (0, 0), (-1, -1), 8),
+        ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
     ]))
     story.append(banner_table)
     story.append(Spacer(1, 15))
@@ -231,9 +396,9 @@ def export_pdf():
     if not findings:
         clean_box = Table([[Paragraph("<font size=10 color='#065F46'>No vulnerabilities detected! The code parsed and compiled cleanly without triggering any known threat rules.</font>", styles['Normal'])]], colWidths=[540])
         clean_box.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#ECFDF5')),
-            ('BOX', (0,0), (-1,-1), 1, colors.HexColor('#A7F3D0')),
-            ('PADDING', (0,0), (-1,-1), 10)
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#ECFDF5')),
+            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#A7F3D0')),
+            ('PADDING', (0, 0), (-1, -1), 10)
         ]))
         story.append(clean_box)
     else:
@@ -250,13 +415,13 @@ def export_pdf():
 
         t = Table(table_data, colWidths=[55, 45, 30, 160, 250])
         t.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0F172A')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
-            ('ALIGN', (0,0), (-1,-1), 'LEFT'),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#CBD5E1')),
-            ('VALIGN', (0,0), (-1,-1), 'TOP'),
-            ('PADDING', (0,0), (-1,-1), 5),
-            ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#F8FAFC')])
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0F172A')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('PADDING', (0, 0), (-1, -1), 5),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')])
         ]))
         story.append(t)
 
@@ -264,5 +429,9 @@ def export_pdf():
     buf.seek(0)
     return send_file(buf, as_attachment=True, download_name=f"secure_compiler_{language}_audit.pdf", mimetype='application/pdf')
 
+
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    debug_enabled = os.environ.get("FLASK_DEBUG", "false").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+    app.run(debug=debug_enabled, port=5000)

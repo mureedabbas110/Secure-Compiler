@@ -9,8 +9,16 @@ h2.step span{width:26px;height:26px;border-radius:50%;background:linear-gradient
 .lang big{display:block;font:700 2rem 'JetBrains Mono',monospace;color:var(--a1)}
 .lang small{color:var(--mut)}
 .lang.on{border-color:var(--a1);box-shadow:0 0 0 2px var(--a1),0 18px 40px -16px var(--a1)}
-textarea{width:100%;min-height:260px;resize:vertical;font:13px/1.55 'JetBrains Mono',monospace;color:var(--fg);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:12px;padding:14px;tab-size:4}
-textarea:focus{outline:0;border-color:var(--a1)}
+.ed-box{display:none;width:100%;min-height:260px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ed-box.on{display:flex}
+.ed-box:focus-within{border-color:var(--a1)}
+.gutter{width:46px;flex-shrink:0;padding:14px 8px 14px 4px;text-align:right;font:13px/1.55 'JetBrains Mono',monospace;color:var(--mut);background:color-mix(in srgb,var(--bg) 88%,transparent);border-right:1px solid var(--line);user-select:none;overflow:hidden;white-space:pre}
+textarea{display:none;flex:1;width:100%;min-height:260px;resize:vertical;font:13px/1.55 'JetBrains Mono',monospace;color:var(--fg);background:transparent;border:0;padding:14px;tab-size:4;white-space:pre;overflow:auto}
+textarea.on{display:block}
+textarea:focus{outline:0}
+.out-code{display:flex;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 14px}
+.out-code .gutter{font-size:.82rem;line-height:1.55}
+.out-code pre{flex:1;border:0;border-radius:0;background:transparent;margin:0;line-height:1.55;white-space:pre;overflow:auto}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
 #res{margin-top:34px;display:none}
 .gauge{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
@@ -28,6 +36,11 @@ textarea:focus{outline:0;border-color:var(--a1)}
 .fi code,pre{font-family:'JetBrains Mono',monospace;font-size:.82rem}
 .lex{background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hi);padding:1px 7px;border-radius:6px}
 .fi .ev{color:var(--mut);margin:6px 0}.fi .fix{color:var(--a1);margin-top:6px}
+.ai-box{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ai-item{padding:10px 12px;margin:8px 0;border-left:3px solid var(--a2);border-radius:8px;background:color-mix(in srgb,var(--bg) 60%,transparent);font-size:.84rem}
+.ai-item code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--a1)}
+.tr-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.tr-notes{margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--a1) 10%,transparent);border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
 .wrap{overflow-x:auto;max-height:480px}
 table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
 th{position:sticky;top:0;background:var(--bg2)}td{font-family:'JetBrains Mono',monospace}
@@ -50,14 +63,20 @@ pre{background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var
 .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.split{grid-template-columns:1fr}}
 .lab{color:var(--mut);font-size:.8rem;margin:0 0 6px}
 #srcv{max-height:340px;overflow:auto;position:relative;white-space:pre}#srcv .dn{opacity:.4}
+#srcg{max-height:340px}
 mark{background:var(--a1);color:#06101a;border-radius:4px;padding:0 3px;box-shadow:0 0 14px var(--a1)}
 #tkw{max-height:340px}tr.new{animation:slide .4s both;background:color-mix(in srgb,var(--a1) 14%,transparent)}
-.nd{padding:2px 0 2px 10px;border-left:1px solid var(--line);font:.82rem 'JetBrains Mono',monospace;animation:pop .3s}.nd b{color:var(--a1)}.nd i{color:var(--a2);font-style:normal}
+.nd{display:flex;align-items:center;gap:8px;padding:5px 8px;margin:4px 0;border-left:2px solid var(--a1);border-radius:8px;background:color-mix(in srgb,var(--bg) 55%,transparent);font:.82rem 'JetBrains Mono',monospace;animation:pop .3s}
+.nd .edge{color:var(--mut);white-space:pre}
+.nd .nbox{padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--a1);font-weight:700}
+.nd .nlex{padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--a2) 16%,transparent);color:var(--a2)}
+.nd .nmeta{color:var(--mut);font-size:.75rem}
 .pbar{position:sticky;top:58px;z-index:15;margin-top:16px;padding:14px 18px}
 .prow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.85rem}.prow label{display:flex;gap:6px;align-items:center;color:var(--mut)}
 .prow select{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px}.prow input[type=range]{width:90px}
 #narr{min-height:2.7em;margin:12px 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--a1) 12%,transparent);border:1px solid var(--line)}
 #progw{height:4px;background:var(--line);border-radius:3px}#prog{height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .25s}.bad{color:var(--hi)}
+.tag-fn{color:var(--a1);font-weight:700}
 {% endblock %}
 {% block content %}
 <h1 class="hero" id="hero">Secure Compiler</h1>
@@ -73,7 +92,10 @@ mark{background:var(--a1);color:#06101a;border-radius:4px;padding:0 3px;box-shad
 
 <h2 class="step"><span>2</span>Add your code</h2>
 <div class="card">
-  <textarea id="code" spellcheck="false" placeholder="Paste source code here, load a sample, or upload a file."></textarea>
+  <div class="ed-box" data-lang="c"><div class="gutter" id="gutter-c">1</div><textarea id="editor-c" data-lang="c" spellcheck="false" placeholder="Paste source code here, load a sample, or upload a file."></textarea></div>
+  <div class="ed-box" data-lang="cpp"><div class="gutter" id="gutter-cpp">1</div><textarea id="editor-cpp" data-lang="cpp" spellcheck="false" placeholder="Paste source code here, load a sample, or upload a file."></textarea></div>
+  <div class="ed-box" data-lang="python"><div class="gutter" id="gutter-python">1</div><textarea id="editor-python" data-lang="python" spellcheck="false" placeholder="Paste source code here, load a sample, or upload a file."></textarea></div>
+  <div class="ed-box" data-lang="java"><div class="gutter" id="gutter-java">1</div><textarea id="editor-java" data-lang="java" spellcheck="false" placeholder="Paste source code here, load a sample, or upload a file."></textarea></div>
   <div class="row">
     <label class="btn"><input type="checkbox" id="fx" checked> Breach intro</label>
     <button class="btn" id="demo" title="Types a sample by itself and analyzes it">Auto demo</button>
@@ -108,24 +130,65 @@ c:`int main() {\n    char password[32] = "super_secret_123";\n    char user_inpu
 cpp:`int main() {\n    char token[32] = "admin_master_cpp_token";\n    char buffer[64];\n    int* leak_ptr = new int[50];\n\n    gets(buffer);\n    printf(buffer);\n    return 0;\n}`,
 python:`import os\nimport pickle\n\nadmin_token = "secret_api_token_xyz"\n\ndef run_query(user_val):\n    sql = "SELECT * FROM users WHERE id = " + user_val\n    os.system("echo " + user_val)\n    data = pickle.loads(b"cos\\nsystem\\n(S'ls'\\ntR.")\n    eval("2 + 2")\n`,
 java:`public class VulnerabilityDemo {\n    public static void main(String[] args) {\n        String apiKey = "AIzaSyD-1234567890Secret";\n        String userInput = args[0];\n\n        Runtime.getRuntime().exec("ping " + userInput);\n        String sql = "SELECT * FROM accounts WHERE id = " + userInput;\n        stmt.executeQuery(sql);\n    }\n}`};
-let lang=null,last=null;
-/* hero: letters scramble into place once on load */
+let lang=null,last=null,DEMO=0;
+const reportBuffer={c:null,cpp:null,python:null,java:null};
+const curEditor=()=>lang?document.getElementById('editor-'+lang):null;
+function lineNums(txt){
+  const n=Math.max(1,(txt||'').split('\n').length);
+  return Array.from({length:n},(_,i)=>i+1).join('\n');
+}
+function syncGutter(ed){
+  if(!ed)return;
+  const g=document.getElementById('gutter-'+ed.dataset.lang);
+  if(!g)return;
+  g.textContent=lineNums(ed.value);
+  g.scrollTop=ed.scrollTop;
+}
+document.querySelectorAll('textarea[data-lang]').forEach(ed=>{
+  ed.addEventListener('input',()=>syncGutter(ed));
+  ed.addEventListener('scroll',()=>{const g=document.getElementById('gutter-'+ed.dataset.lang);if(g)g.scrollTop=ed.scrollTop});
+  if(window.ResizeObserver)new ResizeObserver(()=>{const g=document.getElementById('gutter-'+ed.dataset.lang);if(g)g.style.height=ed.offsetHeight+'px'}).observe(ed);
+  syncGutter(ed);
+});
+function showEditor(l){
+  document.querySelectorAll('.ed-box[data-lang]').forEach(box=>{
+    const match=box.dataset.lang===l;
+    box.classList.toggle('on',match);
+    box.style.display=match?'flex':'none';
+  });
+  document.querySelectorAll('textarea[data-lang]').forEach(t=>{
+    const match=t.dataset.lang===l;
+    t.classList.toggle('on',match);
+    t.style.display=match?'block':'none';
+    if(match)syncGutter(t);
+  });
+}
+function restoreLangReport(l){
+  stop();
+  const saved=reportBuffer[l];
+  if(saved&&saved.result){
+    last=saved.result;
+    render(saved.result,saved.code,false);
+  }else{
+    last=null;
+    TT=[];
+    $('#res').style.display='none';
+  }
+}
 (()=>{const el=$('#hero'),t=el.textContent,ch='!<>-_\\/[]{}=+*^?#';let f=0;
  const id=setInterval(()=>{el.textContent=[...t].map((c,i)=>i<f/2?c:(c===' '?' ':ch[Math.random()*ch.length|0])).join('');if(++f>t.length*2+2){clearInterval(id);el.textContent=t}},38)})();
-document.querySelectorAll('.lang').forEach(c=>{tilt(c);const pick=()=>{document.querySelectorAll('.lang').forEach(x=>x.classList.remove('on'));c.classList.add('on');lang=c.dataset.l;blip(520);pulse();DEMO++;const ta=$('#code'),v=ta.value.trim();
-  if(Object.values(SAMPLES).some(s=>s.trim()===v))ta.value='';$('#res').style.display='none';$('#err').innerHTML='';stop()};c.onclick=pick;c.onkeydown=e=>e.key==='Enter'&&pick()});
-$('#sample').onclick=()=>{if(!lang)return showErr('Choose a language first.');$('#code').value=SAMPLES[lang];$('#err').innerHTML='';blip(700)};
-let DEMO=0;
+document.querySelectorAll('.lang').forEach(c=>{tilt(c);const pick=()=>{document.querySelectorAll('.lang').forEach(x=>x.classList.remove('on'));c.classList.add('on');lang=c.dataset.l;showEditor(lang);blip(520);pulse();DEMO++;$('#err').innerHTML='';restoreLangReport(lang)};c.onclick=pick;c.onkeydown=e=>e.key==='Enter'&&pick()});
+$('#sample').onclick=()=>{const ed=curEditor();if(!ed)return showErr('Choose a language first.');ed.value=SAMPLES[lang];syncGutter(ed);$('#err').innerHTML='';blip(700)};
 $('#demo').onclick=async()=>{if(!lang)return showErr('Choose a language first, then press Auto demo.');
- const my=++DEMO,t=SAMPLES[lang],ta=$('#code');ta.value='';$('#err').innerHTML='';
- for(let k=0;k<t.length&&my===DEMO;k+=2){ta.value+=t.slice(k,k+2);ta.scrollTop=1e5;if(k%6===0)blip(300+Math.random()*500);await new Promise(r=>setTimeout(r,16))}
+ const my=++DEMO,t=SAMPLES[lang],ta=curEditor();if(!ta)return;ta.value='';syncGutter(ta);$('#err').innerHTML='';
+ for(let k=0;k<t.length&&my===DEMO;k+=2){ta.value+=t.slice(k,k+2);ta.scrollTop=1e5;syncGutter(ta);if(k%6===0)blip(300+Math.random()*500);await new Promise(r=>setTimeout(r,16))}
  if(my===DEMO)$('#go').click()};
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')$('#go').click()});
-$('#clear').onclick=()=>{DEMO++;$('#code').value='';$('#res').style.display='none';$('#err').innerHTML='';stop();TT=[]};
+$('#clear').onclick=()=>{DEMO++;const ed=curEditor();if(ed){ed.value='';syncGutter(ed)}if(lang)reportBuffer[lang]=null;last=null;$('#res').style.display='none';$('#err').innerHTML='';stop();TT=[]};
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const x=f.name.split('.').pop().toLowerCase();
  const m={c:'c',h:'cpp',hpp:'cpp',cpp:'cpp',cc:'cpp',cxx:'cpp',py:'python',java:'java'}[x];
- if(m){lang=m;document.querySelectorAll('.lang').forEach(c=>c.classList.toggle('on',c.dataset.l===m))}
- const r=new FileReader();r.onload=()=>$('#code').value=r.result;r.readAsText(f);e.target.value=''};
+ if(m){lang=m;document.querySelectorAll('.lang').forEach(c=>c.classList.toggle('on',c.dataset.l===m));showEditor(m);restoreLangReport(m)}
+ const r=new FileReader();r.onload=()=>{const ed=curEditor();if(ed){ed.value=r.result;syncGutter(ed)}};r.readAsText(f);e.target.value=''};
 const sfx=(()=>{let c;const A=()=>c||(c=new (window.AudioContext||window.webkitAudioContext)());
 const tone=(t,f,d,v,f2)=>{const a=A(),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)};
 return{tick:()=>tone('square',1200,.04,.03),beep:f=>tone('square',f,.12,.05),siren(){for(let k=0;k<4;k++)setTimeout(()=>tone('sawtooth',500,.4,.06,900),k*400);tone('sine',70,.8,.4,35)},chime(){[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone('sine',f,.8,.08),k*130))}}})();
@@ -143,16 +206,23 @@ function showErr(m,stage){$('#err').innerHTML=`<div class="msg error">${stage?'<
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('#go').onclick=async()=>{
  if(!lang)return showErr('Choose a language first.');
- const code=$('#code').value;if(!code.trim())return showErr('Add some code first.');
+ const targetLang=lang;
+ const ed=curEditor();
+ const code=ed?ed.value:'';if(!code.trim())return showErr('Add some code first.');
  const b=$('#go');b.classList.add('busy');$('#err').innerHTML='';pulse();
- try{const r=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,language:lang})});
+ try{const r=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({code,language:targetLang})});
   if(r.redirected||r.status===401){location.href='/login';return}
   const d=await r.json();
-  if(!d.success){$('#res').style.display='none';return showErr((d.errors||['Analysis failed.']).join(' | '),d.stage)}
-  last=d;await breach(d);render(d)}
+  if(!d.success){
+    reportBuffer[targetLang]=null;
+    if(lang===targetLang)$('#res').style.display='none';
+    return showErr((d.errors||['Analysis failed.']).join(' | '),d.stage);
+  }
+  reportBuffer[targetLang]={result:d,code};
+  if(lang===targetLang){last=d;await breach(d);render(d,code,true)}}
  catch(e){showErr('Could not reach the server. Is it still running?')}
  finally{b.classList.remove('busy')}};
-function render(d){
+function render(d,srcCode,shouldScroll=true){
  const rp=d.risk_profile||{score:0,level:'CLEAN',summary:'',counts:{}},col=rp.pdf_color||cv('--a1');
  $('#res').style.display='block';
  const C=2*Math.PI*62;
@@ -164,17 +234,20 @@ function render(d){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.ring .fg').style.strokeDashoffset=C*(1-rp.score/100)}));
  let n=0;const t=setInterval(()=>{n+=Math.max(1,rp.score/40);if(n>=rp.score){n=rp.score;clearInterval(t)}$('#num').textContent=Math.round(n)},30);
  $('#pdf').onclick=pdf;
- buildTabs(d);
- $('#res').scrollIntoView({behavior:'smooth'})}
-function fin(a){if(!a.length)return '<div class="card">No security problems found. Nice and clean.</div>';
+ buildTabs(d,srcCode);
+ if(shouldScroll)$('#res').scrollIntoView({behavior:'smooth'})}
+function fin(a,aiSug){
  const sc={HIGH:'--hi',MEDIUM:'--med'};
- return a.map((f,i)=>`<div class="fi" style="border-left-color:var(${sc[f.severity]||'--lo'});animation-delay:${i*70}ms"><h4><span class="pill" style="background:var(${sc[f.severity]||'--lo'})">${esc(f.severity)}</span>${esc(f.title)}<small style="color:var(--mut)">${esc(f.rule_id)} · line ${esc(f.line)}</small></h4>
- <code class="lex">${esc(f.lexeme||'N/A')}</code><div class="ev"><code>${esc(f.evidence||'')}</code></div><div>${esc(f.description||'')}</div><div class="fix"><b>Fix:</b> ${esc(f.recommendation||'')}</div></div>`).join('')}
-function tbl(h,r){return `<div class="card wrap"><table><thead><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${r.map(x=>'<tr>'+x.map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
-function tree(o,k,open){if(o===null||typeof o!=='object')return `<div class="leaf">${esc(k)}: ${esc(o)}</div>`;
- const lab=o.type||o.node_type||o.name||'';
- return `<details${open?' open':''}><summary>${esc(k)}${lab?' <span style="color:var(--a2)">'+esc(lab)+'</span>':''}</summary>${Object.entries(o).map(([a,b])=>tree(b,a)).join('')}</details>`}
-function trans(t){return Object.entries(t).map(([k,v])=>{const s=typeof v==='string'?v:(v&&(v.code||v.output))||JSON.stringify(v,null,2);return `<h4 style="margin:6px 0">${esc(k)}</h4><pre>${esc(s)}</pre>`}).join('')}
+ const baseHtml=!a.length
+  ?'<div class="card">No security problems found. Nice and clean.</div>'
+  :a.map((f,i)=>`<div class="fi" style="border-left-color:var(${sc[f.severity]||'--lo'});animation-delay:${i*70}ms"><h4><span class="pill" style="background:var(${sc[f.severity]||'--lo'})">${esc(f.severity)}</span>${esc(f.title)}<small style="color:var(--mut)">${esc(f.rule_id)} · line ${esc(f.line)}</small></h4>
+ <code class="lex">${esc(f.lexeme||'N/A')}</code><div class="ev"><code>${esc(f.evidence||'')}</code></div><div>${esc(f.description||'')}</div><div class="fix"><b>Fix:</b> ${esc(f.recommendation||'')}</div></div>`).join('');
+ const alts=(aiSug&&aiSug.alternatives)||[];
+ if(!alts.length)return baseHtml;
+ const aiHtml=`<div class="ai-box"><h4 style="margin-bottom:6px">AI Agent Safe Alternatives <small style="color:var(--mut);font-weight:400">(${esc(aiSug.mode||'agent')})</small></h4>`+
+  alts.map(item=>`<div class="ai-item"><div><b>Line ${esc(item.line)}:</b> Replace <code class="lex">${esc(item.risky_keyword)}</code> with <code>${esc(item.safe_alternative)}</code></div><div style="color:var(--mut);margin:4px 0">${esc(item.reason||'')}</div><div><b>Suggested fix:</b> <code>${esc(item.suggested_code||'')}</code></div></div>`).join('')+`</div>`;
+ return baseHtml+aiHtml;
+}
 const S=Object.assign({speed:1,step:false,fs:1,wide:false,snd:true},(()=>{try{return JSON.parse(localStorage.getItem('sc-set'))||{}}catch(e){return{}}})());
 let RID=0,paused=false,skip=false,nx=null,cur=0,TT=[];
 const wait=ms=>new Promise(r=>setTimeout(r,skip?0:ms/S.speed)),gate=()=>(skip||!(S.step||paused))?0:new Promise(r=>nx=r),go=()=>{if(nx){const f=nx;nx=null;f()}};
@@ -190,11 +263,143 @@ $('#sMode').onchange=e=>{S.step=e.target.value==='1';if(!S.step)go();applySet()}
 $('#sPre').onchange=e=>{const P={laptop:{fs:1,wide:false,speed:1},proj:{fs:1.35,wide:true,speed:.75},mobile:{fs:.85,wide:false,speed:1}}[e.target.value];if(P){Object.assign(S,P);applySet()}};
 $('#bPa').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';if(!paused)go()};$('#bNx').onclick=go;$('#bSk').onclick=()=>{skip=true;go()};$('#bRe').onclick=()=>{const t=TT[cur];if(t){t.pos=0;t.done=false}show(cur)};
 applySet();
-function buildTabs(d){const code=$('#code').value;
- TT=[{n:'Findings',h:fin(d.findings||[])}];
- if(d.tokens)TT.push({n:'Tokens ('+d.tokens.length+')',h:'<div class="split"><div><div class="lab">Source code being scanned</div><pre id="srcv"></pre></div><div><div class="lab">Tokens found</div><div class="card wrap" id="tkw"><table><thead><tr><th>#</th><th>Type</th><th>Value</th><th>Line</th></tr></thead><tbody id="tkb"></tbody></table></div></div></div>',r:()=>runTokens(d.tokens,code)});
- if(d.ast&&Object.keys(d.ast).length)TT.push({n:'Syntax tree',h:'<div class="card wrap" id="ast"></div>',r:()=>runTree(d.ast)});
- if(d.symbols)TT.push({n:'Symbols',h:'<div class="card wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Scope</th><th>Line</th><th>Initialized</th></tr></thead><tbody id="smb"></tbody></table></div>',r:()=>runSyms(d.symbols)});
+
+function collectSymbols(d){
+  const seenMap=new Map();
+  const addEntry=(name,kind,type,scope,line,initVal,detailsVal)=>{
+    const cleanName=String(name||'').trim();
+    if(!cleanName||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(cleanName))return;
+    const normKind=kind==='function'?'function':'variable';
+    const key=`${normKind}:${cleanName}`;
+    const lnStr=line!==undefined&&line!==null&&String(line).trim()!==''?String(line).trim():'';
+    if(!seenMap.has(key)){
+      seenMap.set(key,{
+        name:cleanName,
+        kind:normKind,
+        type:String(type||normKind),
+        scope:String(scope||'global'),
+        lines:lnStr?[lnStr]:[],
+        init:initVal,
+        details:String(detailsVal||(normKind==='function'?'function':'identifier'))
+      });
+    }else{
+      const curItem=seenMap.get(key);
+      if(lnStr&&!curItem.lines.includes(lnStr))curItem.lines.push(lnStr);
+      if(type&&curItem.type===normKind)curItem.type=String(type);
+      if(initVal===false)curItem.init=false;
+      else if(initVal===true&&curItem.init===undefined)curItem.init=true;
+    }
+  };
+
+  (d.symbols||[]).forEach(s=>{
+    const symName=s.name||s.symbol||s.lexeme||'';
+    const isFn=s.kind==='function'||s.category==='function'||/func|fn|method/i.test(String(s.type||''));
+    const det=s.value!==undefined?String(s.value):(s.details||(s.mutability?String(s.mutability):(s.init===false?'uninitialized':'initialized')));
+    addEntry(
+      symName,
+      isFn?'function':'variable',
+      s.type||s.data_type||(isFn?'function':'variable'),
+      s.scope||'global',
+      s.line,
+      isFn?true:s.init,
+      det
+    );
+  });
+
+  const tokens=d.tokens||[];
+  for(let i=0;i<tokens.length;i++){
+    const tk=tokens[i];
+    const val=String(tk.value??'').trim();
+    const ttype=String(tk.type||'').toUpperCase();
+    if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(val))continue;
+    if(ttype==='ID'||ttype==='IDENTIFIER'||ttype==='NAME'){
+      const nextVal=tokens[i+1]?String(tokens[i+1].value??'').trim():'';
+      if(nextVal==='('){
+        addEntry(val,'function','function','program',tk.line,true,'function');
+      }else{
+        addEntry(val,'variable','variable','program',tk.line,undefined,'identifier');
+      }
+    }
+  }
+
+  return Array.from(seenMap.values()).map(item=>({
+    ...item,
+    lineDisplay:item.lines.length?item.lines.join(', '):'—'
+  }));
+}
+
+function buildSyntaxTreeData(d,srcCode){
+  const rawAst=d.ast||{};
+  const keys=Object.keys(rawAst);
+  const isSummaryOnly=keys.length>0&&keys.every(k=>['type','node_type','name','body_count','lines_analyzed'].includes(k))&&!rawAst.body&&!rawAst.children&&!rawAst.statements;
+
+  if(!isSummaryOnly&&keys.length>0){
+    return rawAst;
+  }
+
+  const lines=(srcCode||'').split('\n');
+  const rootType=rawAst.type||((d.language||'').toLowerCase()==='java'?'JavaCompilationUnit':'PythonModule');
+  const children=[];
+
+  lines.forEach((rawLine,idx)=>{
+    const ln=idx+1;
+    const trimmed=rawLine.trim();
+    if(!trimmed||trimmed.startsWith('#')||trimmed.startsWith('//'))return;
+
+    const pyDef=trimmed.match(/^def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)/);
+    if(pyDef){
+      const params=pyDef[2].split(',').map(p=>p.trim().split(':')[0].trim()).filter(Boolean);
+      children.push({type:'FunctionDef',name:pyDef[1],line:ln,params:params.length?params:['none']});
+      return;
+    }
+
+    const pyImp=trimmed.match(/^(?:from\s+([A-Za-z0-9_.]+)\s+)?import\s+(.+)/);
+    if(pyImp){
+      children.push({type:'ImportStmt',value:pyImp[2].trim(),line:ln,module:pyImp[1]||'module'});
+      return;
+    }
+
+    const javaCls=trimmed.match(/^(?:public\s+|private\s+|protected\s+)?(?:static\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/);
+    if(javaCls){
+      children.push({type:'ClassDecl',name:javaCls[1],line:ln});
+      return;
+    }
+
+    const javaMtd=trimmed.match(/^(?:public|private|protected)?\s*(?:static\s+)?[A-Za-z0-9_<>\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)/);
+    if(javaMtd&&!trimmed.endsWith(';')){
+      children.push({type:'MethodDecl',name:javaMtd[1],line:ln,params:javaMtd[2].trim()||'(none)'});
+      return;
+    }
+
+    const assignMatch=trimmed.match(/^(?:[A-Za-z0-9_<>\[\]]+\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?);?$/);
+    if(assignMatch&&!trimmed.startsWith('if ')&&!trimmed.startsWith('for ')&&!trimmed.startsWith('while ')){
+      const rhs=assignMatch[2].trim();
+      const litMatch=rhs.match(/^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'/);
+      children.push({type:'AssignStmt',value:assignMatch[1],line:ln,expr:litMatch?`Literal(${litMatch[0]})`:rhs.slice(0,32)});
+      return;
+    }
+
+    const callMatch=trimmed.match(/([A-Za-z_][A-Za-z0-9_.]*)\s*\(([^)]*)\)/);
+    if(callMatch){
+      children.push({type:'CallExpr',value:callMatch[1],line:ln,args:callMatch[2].trim().slice(0,28)||'none'});
+      return;
+    }
+
+    if(trimmed!=='{'&&trimmed!=='}'){
+      children.push({type:'Statement',value:trimmed.slice(0,32),line:ln});
+    }
+  });
+
+  return {type:rootType,statements:children.length?children:[{type:'EmptyProgram',line:1}]};
+}
+
+function buildTabs(d,srcCode){const ed=curEditor(), code=typeof srcCode==='string'?srcCode:(ed?ed.value:'');
+ const uniqueSymbols=collectSymbols(d);
+ const treeData=buildSyntaxTreeData(d,code);
+ TT=[{n:'Findings',h:fin(d.findings||[],d.ai_suggestions)}];
+ if(d.tokens)TT.push({n:'Tokens ('+d.tokens.length+')',h:'<div class="split"><div><div class="lab">Source code being scanned</div><div class="out-code"><div class="gutter" id="srcg">1</div><pre id="srcv"></pre></div></div><div><div class="lab">Tokens found</div><div class="card wrap" id="tkw"><table><thead><tr><th>#</th><th>Type</th><th>Value</th><th>Line</th></tr></thead><tbody id="tkb"></tbody></table></div></div></div>',r:()=>runTokens(d.tokens,code)});
+ if(treeData&&Object.keys(treeData).length)TT.push({n:'Syntax tree',h:'<div class="card wrap" id="ast"></div>',r:()=>runTree(treeData)});
+ if(uniqueSymbols.length||d.symbols)TT.push({n:'Symbols ('+uniqueSymbols.length+')',h:'<div class="card wrap"><table><thead><tr><th>#</th><th>Symbol</th><th>Kind</th><th>Type</th><th>Scope</th><th>Lines</th><th>Initialized</th><th>Details</th></tr></thead><tbody id="smb"></tbody></table></div>',r:()=>runSyms(uniqueSymbols)});
  if(d.translations)TT.push({n:'Translations',h:'<div id="trn"></div>',r:()=>runTrans(d.translations)});
  $('#tabs').innerHTML=TT.map((t,k)=>`<button class="btn tab" data-i="${k}">${esc(t.n)}</button>`).join('');
  $('#panes').innerHTML=TT.map((t,k)=>`<div class="pane">${t.h}</div>`).join('');
@@ -204,23 +409,55 @@ function show(k){cur=k;stop();document.querySelectorAll('.tab,.pane').forEach(x=
  if(t.done){narr('This phase is already built and stays here until you press Clear. Press Replay to watch it again.',1,1);return}
  narr(t.pos?'Continuing from step '+(t.pos+1)+'...':'Starting...',0,1);t.r()}
 const ms=n=>Math.max(25,Math.min(220,15000/n));
-function runTokens(t,code){const T=TT[cur],b=$('#tkb'),sv=$('#srcv');if(!T.pos){b.innerHTML='';sv.textContent=code;T.p=0}
+function runTokens(t,code){const T=TT[cur],b=$('#tkb'),sv=$('#srcv'),sg=$('#srcg');if(!T.pos){b.innerHTML='';sv.textContent=code;if(sg)sg.textContent=lineNums(code);sv.onscroll=()=>{if(sg)sg.scrollTop=sv.scrollTop};T.p=0}
  seq(t,(x,k,n)=>{const v=String(x.value),q=code.indexOf(v,T.p||0);
-  if(q>=0){sv.innerHTML='<span class="dn">'+esc(code.slice(0,q))+'</span><mark>'+esc(v)+'</mark>'+esc(code.slice(q+v.length));T.p=q+v.length;const m=sv.querySelector('mark');sv.scrollTop=m.offsetTop-110}
+  if(q>=0){sv.innerHTML='<span class="dn">'+esc(code.slice(0,q))+'</span><mark>'+esc(v)+'</mark>'+esc(code.slice(q+v.length));T.p=q+v.length;const m=sv.querySelector('mark');sv.scrollTop=m.offsetTop-110;if(sg)sg.scrollTop=sv.scrollTop}
   b.insertAdjacentHTML('beforeend',`<tr class="new"><td>${k+1}</td><td>${esc(x.type)}</td><td>${esc(x.value)}</td><td>${esc(x.line)}</td></tr>`);$('#tkw').scrollTop=1e5;
   narr(`Step ${k+1}/${n}: the lexer reads <b>${esc(v)}</b> on line ${esc(x.line)} and labels it <b>${esc(x.type)}</b>.`,k+1,n);tk()},ms(t.length),'lexical analysis')}
-function flat(o,k,d,out,par){const leaf=o===null||typeof o!=='object';out.push({k,d,leaf,par,v:leaf?o:(o.type||o.node_type||o.name||(Array.isArray(o)?'list of '+o.length:''))});if(!leaf)Object.entries(o).forEach(([a,c])=>flat(c,a,d+1,out,k))}
-function runTree(a){const el=$('#ast'),L=[];if(!TT[cur].pos)el.innerHTML='';flat(a,'program',0,L,'');
- seq(L,(x,k,n)=>{el.insertAdjacentHTML('beforeend',`<div class="nd" style="margin-left:${x.d*18}px"><b>${esc(x.k)}</b>${x.v!==''?' <i>'+esc(x.v)+'</i>':''}</div>`);el.scrollTop=1e5;
-  narr(x.leaf?`Step ${k+1}/${n}: the parser stores the value <b>${esc(x.v)}</b> as <b>${esc(x.k)}</b> inside <b>${esc(x.par)}</b>.`:`Step ${k+1}/${n}: the parser creates the node <b>${esc(x.k)}</b>${x.v?' ('+esc(x.v)+')':''}${x.par?' as a child of <b>'+esc(x.par)+'</b>':' as the root of the tree'}.`,k+1,n);tk()},ms(L.length),'syntax analysis')}
+function flat(o,edge,d,out,par,isLast){
+  const leaf=o===null||typeof o!=='object';
+  const nodeLabel=leaf?String(o):(o.type||o.node_type||o.name||(Array.isArray(o)?'List['+o.length+']':'Node'));
+  const lexemeVal=(!leaf&&typeof o==='object')?(o.value!==undefined?o.value:(o.lexeme!==undefined?o.lexeme:(o.name!==undefined?o.name:''))):'';
+  const lineVal=(!leaf&&typeof o==='object'&&o.line!==undefined)?o.line:'';
+  const prefix=d===0?'ROOT':(isLast?'└── ':'├── ')+edge+' ──▶';
+  out.push({k:edge,d,leaf,par,v:nodeLabel,lex:lexemeVal!==''?String(lexemeVal):'',line:lineVal!==''?String(lineVal):'',prefix});
+  if(!leaf){
+    const entries=Array.isArray(o)?o.map((c,i)=>[String(i),c]):Object.entries(o);
+    entries.forEach(([a,c],idx)=>flat(c,a,d+1,out,nodeLabel,idx===entries.length-1));
+  }
+}
+function runTree(a){const el=$('#ast'),L=[];if(!TT[cur].pos)el.innerHTML='';flat(a,'program',0,L,'',true);
+ seq(L,(x,k,n)=>{
+  const lexHtml=x.lex!==''?`<span class="nlex">lexeme: ${esc(x.lex)}</span>`:'';
+  const metaHtml=x.line!==''?`<span class="nmeta">line ${esc(x.line)}</span>`:'';
+  el.insertAdjacentHTML('beforeend',`<div class="nd" style="margin-left:${x.d*18}px"><span class="edge">${esc(x.prefix)}</span><span class="nbox">${esc(x.v)}</span>${lexHtml}${metaHtml}</div>`);
+  el.scrollTop=1e5;
+  narr(`Step ${k+1}/${n}: edge <b>${esc(x.k)}</b> connects <b>${esc(x.par||'root')}</b> to node <b>${esc(x.v)}</b>${x.lex!==''?' with lexeme <b>'+esc(x.lex)+'</b>':''}.`,k+1,n);tk()},ms(L.length),'syntax analysis')}
 function runSyms(s){const b=$('#smb');if(!TT[cur].pos)b.innerHTML='';
- seq(s,(x,k,n)=>{b.insertAdjacentHTML('beforeend',`<tr class="new"><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td>${esc(x.scope)}</td><td>${esc(x.line)}</td><td>${x.init?'yes':'<span class="bad">no</span>'}</td></tr>`);
-  narr(`Step ${k+1}/${n}: the semantic analyzer finds <b>${esc(x.name)}</b> (${esc(x.type)}) in scope <b>${esc(x.scope)}</b> on line ${esc(x.line)}. `+(x.init?'It has a starting value.':'<span class="bad">It is never given a value, so reading it is unsafe.</span>'),k+1,n);tk()},700,'semantic analysis')}
+ seq(s,(x,k,n)=>{
+  const kindCls=x.kind==='function'?'tag-fn':'';
+  const initState=x.init===undefined?'—':(x.init?'yes':'<span class="bad">no</span>');
+  b.insertAdjacentHTML('beforeend',`<tr class="new"><td>${k+1}</td><td>${esc(x.name)}</td><td class="${kindCls}">${esc(x.kind)}</td><td>${esc(x.type)}</td><td>${esc(x.scope)}</td><td>${esc(x.lineDisplay)}</td><td>${initState}</td><td>${esc(x.details)}</td></tr>`);
+  narr(`Step ${k+1}/${n}: ${esc(x.kind)} <b>${esc(x.name)}</b> (${esc(x.type)}) in scope <b>${esc(x.scope)}</b> on line(s) ${esc(x.lineDisplay)}.`,k+1,n);tk()},700,'semantic analysis')}
 function runTrans(t){const el=$('#trn'),E=Object.entries(t);if(!TT[cur].pos)el.innerHTML='';
- seq(E,async([name,v],k,n)=>{const s=typeof v==='string'?v:(v&&(v.code||v.output))||JSON.stringify(v,null,2),h=document.createElement('div');h.dataset.k=k;const old=el.querySelector('[data-k="'+k+'"]');if(old)old.remove();h.innerHTML=`<h4 style="margin:6px 0">${esc(name)}</h4><pre></pre>`;el.appendChild(h);const pre=h.querySelector('pre');
-  narr(`Step ${k+1}/${n}: the transcompiler rewrites the program in <b>${esc(name)}</b>, statement by statement.`,k+1,n);
-  for(let q=0;q<s.length&&!skip;q+=4){pre.textContent=s.slice(0,q+4);if(q%16===0)tk();await wait(10)}pre.textContent=s},900,'translation')}
-async function pdf(){const r=await fetch('/export-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({findings:last.findings,language:last.language,risk_profile:last.risk_profile})});
+ seq(E,async([name,v],k,n)=>{
+  const isObj=v&&typeof v==='object';
+  const s=typeof v==='string'?v:(isObj&&(v.code||v.output))||JSON.stringify(v,null,2);
+  const metaBadges=isObj&&v.risk_before!==undefined
+    ?`<div class="tr-meta"><span class="pill" style="background:var(--hi)">Before ${esc(v.risk_before)}/100</span><span class="pill" style="background:var(--lo)">After ${esc(v.risk_after)}/100</span>${v.risk_reduction>0?`<span class="pill" style="background:var(--a1);color:#06101a">-${esc(v.risk_reduction)} Risk Reduced</span>`:''}</div>`
+    :'';
+  const verificationBadge=isObj&&typeof v.verified==='boolean'
+    ?`<div class="tr-meta"><span class="pill" style="background:${v.verified?'var(--lo)':'var(--hi)'}">${v.verified?'Syntax verified':'Not verified'}</span></div>`
+    :'';
+  const notesHtml=isObj&&Array.isArray(v.ai_suggestions)&&v.ai_suggestions.length
+    ?`<div class="tr-notes"><b>AI Agent Hardening:</b> ${v.ai_suggestions.map(x=>esc(x)).join(' · ')}</div>`
+    :'';
+  const h=document.createElement('div');h.dataset.k=k;const old=el.querySelector('[data-k="'+k+'"]');if(old)old.remove();
+  h.innerHTML=`<h4 style="margin:6px 0">${esc(name)}</h4>${metaBadges}${verificationBadge}${notesHtml}<div class="out-code"><div class="gutter">1</div><pre></pre></div>`;
+  el.appendChild(h);const pre=h.querySelector('pre'),gut=h.querySelector('.gutter');pre.onscroll=()=>{gut.scrollTop=pre.scrollTop};
+  narr(`Step ${k+1}/${n}: the transcompiler + AI agent writes hardened <b>${esc(name)}</b> code.`,k+1,n);
+  for(let q=0;q<s.length&&!skip;q+=4){const curTxt=s.slice(0,q+4);pre.textContent=curTxt;gut.textContent=lineNums(curTxt);if(q%16===0)tk();await wait(10)}pre.textContent=s;gut.textContent=lineNums(s)},900,'translation')}
+async function pdf(){const r=await fetch('/export-pdf',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({findings:last.findings,language:last.language,risk_profile:last.risk_profile})});
  const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=`secure_compiler_${last.language}_audit.pdf`;a.click();URL.revokeObjectURL(u)}
 </script>
 {% endblock %}
